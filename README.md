@@ -1,43 +1,132 @@
-# LearnHub
+# LearnHub – Online Learning Management Platform
 
-LearnHub is a full-stack online learning platform built for course creators and learners. Instructors can create courses and publish lessons; students can discover courses, enroll, study lessons, and track their progress.
+<p align="center">
+  **  A Full-Stack Learning Platform Built with Next.js, PostgreSQL & MongoDB**
+</p>
 
-## Features
+<p align="center">
+  <a href="https://learnhub-jmv8.netlify.app/">Live Demo</a> ·
+  <a href="https://github.com/Aakib-JR/LearnHub">GitHub Repository</a>
+</p>
 
-- Account registration, login, and logout with bcrypt password hashing and JWT authentication in HTTP-only cookies.
-- Three application roles: administrator, instructor, and student (stored as `admin`, `instructor`, and `user`).
-- Course discovery, search, creation, editing, and deletion, with seat availability management.
+---
+
+## 1. Project Overview
+
+LearnHub is a full-stack online learning platform developed as part of a Software Development Internship Take-Home Assessment.
+
+The platform allows authenticated users to create courses and publish lessons. Other users can discover courses, enroll in them, access learning materials, and track their lesson completion progress.
+
+The application uses Next.js for the full-stack application, PostgreSQL for relational data, and MongoDB for flexible course lesson content.
+
+The main objective was to build a working course platform with clear database responsibilities, secure authentication, and maintainable API design.
+
+## 2. Core Features
+
+### Authentication
+- User registration and login.
+- Secure password hashing using bcryptjs.
+- JWT-based authentication.
+- HTTP-only authentication cookies.
+- Role-based access control.
+
+### Course Management
+- Browse and search available courses.
+- Create, edit, and delete courses.
+- Manage course seat availability.
+- Instructor ownership and administrator permissions.
+
+### Lesson Management
+- Create and manage course lessons.
+- Support for text and video lesson content.
+- Store lesson content in MongoDB.
+- Control lesson access through authorization and enrollment.
+
+### Enrollment
+- Enroll in available courses.
+- Unenroll from courses.
+- Prevent duplicate enrollments.
+- Update available seats.
+
+### Learning Progress
+- Mark lessons as completed.
+- Track lesson completion.
+- Display course progress summaries.
+
+### Role-Based Dashboards
+- Administrator dashboard.
+- Instructor dashboard.
+- Student dashboard.
+
+### Additional Features
+- Responsive user interface.
+- Request validation using Zod.
+- PostgreSQL migration management.
 - Retryable MongoDB lesson-content cleanup when a course is deleted.
-- Course lessons with text or video content, managed by course owners and administrators.
-- Student enrollment and unenrollment, duplicate-enrollment protection, and seat availability updates.
-- Lesson completion tracking and course progress summaries.
-- Role-specific administrator, instructor, and student dashboards.
-- Responsive pages styled with Bootstrap and CSS Modules.
 
-## Technology stack
+## 3. Technology Stack
 
-| Technology | Use |
+| Technology | Purpose |
 |---|---|
-| Next.js 16 App Router | Full-stack application and routing |
+| Next.js 16 | Full-stack framework and routing |
 | React 19 | User interface |
-| TypeScript | Application types |
-| PostgreSQL | Users, courses, enrollments, lesson progress, and migration records |
-| MongoDB and Mongoose | Course lesson content |
-| Bootstrap 5 | Base and responsive styling |
-| CSS Modules | Page and component-specific styling |
+| TypeScript | Type safety |
+| PostgreSQL | Relational data storage |
+| MongoDB | Course lesson content |
+| Mongoose | MongoDB object modeling |
+| Bootstrap 5 | Responsive styling |
+| CSS Modules | Component-specific styling |
 | bcryptjs | Password hashing |
-| JSON Web Token | Cookie-based authentication |
+| JSON Web Token | Authentication |
 | Zod | Request validation |
 
-## Project structure
+## 4. Database Design
+
+LearnHub uses PostgreSQL and MongoDB together, with each database responsible for a different type of data.
+
+### PostgreSQL
+
+PostgreSQL stores structured relational information:
+
+- Users and roles.
+- Courses.
+- Student enrollments.
+- Lesson progress.
+- Database migration records.
+- Course-content cleanup jobs.
+
+### MongoDB
+
+MongoDB stores flexible course lesson content.
+
+The `CourseContent` model contains course-related lesson documents, including:
+
+- Course ID.
+- Lesson IDs.
+- Lesson titles.
+- Lesson types.
+- Text content.
+- Optional video URLs.
+
+### Database Relationship
+
+The PostgreSQL course ID is used to associate a course with its corresponding MongoDB course-content document.
+
+This approach keeps relational information in PostgreSQL while allowing lesson content to use a flexible document structure in MongoDB.
+
+## 5. Project Structure
 
 ```text
 learnhub/
-├── migrations/                  # Ordered PostgreSQL SQL migrations
+│
+├── migrations/
+│   └── PostgreSQL SQL migrations
+│
 ├── scripts/
-│   ├── migrate.ts               # Migration runner
-│   ├── seed.ts                  # Optional initial accounts and sample courses
+│   ├── migrate.ts
+│   ├── seed.ts
 │   └── retry-course-content-cleanup.ts
+│
 ├── src/
 │   ├── app/
 │   │   ├── about/
@@ -46,213 +135,426 @@ learnhub/
 │   │   │   ├── courses/
 │   │   │   └── dashboard/
 │   │   ├── courses/
-│   │   │   ├── [id]/
-│   │   │   │   └── edit/
-│   │   │   └── new/
 │   │   ├── dashboard/
 │   │   ├── login/
 │   │   └── register/
+│   │
 │   ├── components/
 │   ├── lib/
 │   │   └── validations/
 │   └── models/
 │       └── CourseContent.ts
+│
 ├── .env.example
 ├── package.json
 └── README.md
 ```
 
-## Prerequisites
+## 6. Prerequisites
 
-- Node.js 20.9 or later and npm
-- PostgreSQL
-- MongoDB
-- Git
+Before running the project locally, install:
 
-## Installation and local setup
+- Node.js 20.9 or later.
+- npm.
+- PostgreSQL.
+- MongoDB.
+- Git.
 
-1. Clone the repository and install dependencies:
+Docker is not required.
 
-   ```bash
-   git clone https://github.com/Aakib-JR/LearnHub.git
-   cd LearnHub
-   npm install
-   ```
+## 7. Local Installation and Setup
 
-2. Create a PostgreSQL database named `learnhub` if it does not already exist. For example, connect to PostgreSQL as a role that can create databases and run:
+### Step 1: Clone the Repository
 
-   ```sql
-   CREATE DATABASE learnhub;
-   ```
+```bash
+git clone https://github.com/Aakib-JR/LearnHub.git
 
-3. Start MongoDB locally, or prepare a MongoDB connection URI for your environment. The database name in the example URI is `learnhub`; MongoDB creates the database when the application first writes data.
+cd LearnHub
+```
 
-4. Create `.env.local` in the project root using `.env.example` and the safe placeholders below. Replace the PostgreSQL password and JWT placeholder locally. Do not commit `.env.local` or put real credentials in documentation.
+### Step 2: Install Dependencies
 
-   ```env
-   DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/learnhub
-   MONGODB_URI=mongodb://127.0.0.1:27017/learnhub
-   JWT_SECRET=replace_with_a_long_random_secret
-   ```
+```bash
+npm install
+```
 
-5. Apply pending PostgreSQL migrations:
+### Step 3: Create PostgreSQL Database
 
-   ```bash
-   npm run migrate
-   ```
+Create a database named `learnhub`.
 
-   The runner applies unrecorded SQL migrations in filename order and records completed migrations in `schema_migrations`. It intentionally skips the historical role-promotion migrations `005_add_user_roles.sql` and `006_add_instructor_role.sql`; the forward migration defines the current role schema instead. It does not record skipped migrations as applied.
+```sql
+CREATE DATABASE learnhub;
+```
 
-   Back up an existing database before migrating it. Migrations `007` and `008` require existing cleanup-job rows to have non-NULL `course_id` values; if an older cleanup table contains rows without IDs, map them before applying migrations.
+### Step 4: Configure MongoDB
 
-6. Optionally provision accounts and sample course content as described under [Seeding](#seeding).
+Start your local MongoDB service or prepare a MongoDB connection URI.
 
-7. Start the development server:
+The example connection uses the `learnhub` database:
 
-   ```bash
-   npm run dev
-   ```
+```text
+mongodb://127.0.0.1:27017/learnhub
+```
 
-   Open [http://localhost:3000](http://localhost:3000).
+MongoDB creates the database when the application first writes data.
 
-## Environment variables
+### Step 5: Configure Environment Variables
 
-The application and scripts read these required variables from `.env.local`:
+Create a `.env.local` file in the project root using `.env.example` as a reference.
 
-| Variable | Purpose | Example placeholder |
-|---|---|---|
-| `DATABASE_URL` | PostgreSQL connection string | `postgresql://postgres:YOUR_PASSWORD@localhost:5432/learnhub` |
-| `MONGODB_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/learnhub` |
-| `JWT_SECRET` | Secret used to sign authentication tokens | `replace_with_a_long_random_secret` |
+```env
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/learnhub
 
-Use a unique, unpredictable JWT secret in each environment. Keep all real passwords, connection strings, and secrets out of Git and logs.
+MONGODB_URI=mongodb://127.0.0.1:27017/learnhub
 
-## Database setup
+JWT_SECRET=replace_with_a_long_random_secret
+```
 
-### PostgreSQL
+Replace the placeholder values with your local database credentials and a secure JWT secret.
 
-PostgreSQL stores user accounts, roles, courses, seat counts, enrollments, lesson progress, migration records, and pending course-content cleanup jobs. After creating the database and configuring `DATABASE_URL`, run:
+**Important:** Never commit `.env.local` or publish real database credentials and secrets.
+
+### Step 6: Run Database Migrations
 
 ```bash
 npm run migrate
 ```
 
-The migration runner applies pending migrations transactionally and skips filenames already recorded in `schema_migrations`. It skips migrations 005 and 006 because they are historical role-promotion migrations; migration 007 provides the forward role schema, and migration 008 repairs the cleanup-job schema. The runner does not reset or seed the database.
+The migration runner:
 
-### MongoDB
+- Applies pending SQL migrations in filename order.
+- Records completed migrations in `schema_migrations`.
+- Uses transactions for migrations.
+- Skips migrations already recorded as completed.
 
-MongoDB stores course lesson content in `CourseContent` documents, including embedded lesson IDs, titles, types, bodies, and optional video URLs. Set `MONGODB_URI` and make sure the MongoDB service is reachable before using lesson features or running the seed script.
+The historical role-promotion migrations `005_add_user_roles.sql` and `006_add_instructor_role.sql` are intentionally skipped. The forward migration defines the current role schema instead.
 
-## Seeding
+Migration `008` repairs the cleanup-job schema.
 
-Run the seed script with:
+Back up an existing database before applying migrations. Migrations `007` and `008` require existing cleanup-job rows to have non-NULL `course_id` values; map older rows before applying them if necessary.
+
+### Step 7: Optional Database Seeding
+
+The project includes an optional seed script.
+
+See the [Seeding](#10-seeding) section before running it.
+
+### Step 8: Start the Application
+
+```bash
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+## 8. Environment Variables
+
+The following environment variables are required:
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `MONGODB_URI` | MongoDB connection string |
+| `JWT_SECRET` | Secret used to sign authentication tokens |
+
+Example configuration:
+
+```env
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/learnhub
+
+MONGODB_URI=mongodb://127.0.0.1:27017/learnhub
+
+JWT_SECRET=replace_with_a_long_random_secret
+```
+
+Use a unique, unpredictable JWT secret in each environment.
+
+Keep real credentials outside Git.
+
+## 9. Database Migration Strategy
+
+The application uses SQL migration files to manage PostgreSQL schema changes.
+
+The migration runner checks the `schema_migrations` table to identify completed migrations and applies pending migrations in filename order.
+
+This prevents already-recorded migrations from being executed again.
+
+The migration runner does not reset the database or automatically seed application data.
+
+Run:
+
+```bash
+npm run migrate
+```
+
+before using the application with a newly created PostgreSQL database.
+
+## 10. Seeding
+
+LearnHub provides an optional seed script for initial administrator provisioning, instructor provisioning, and sample course content.
+
+Run:
 
 ```bash
 npm run seed
 ```
 
-The seed script can create an initial administrator and an optional seed instructor when their environment variables are explicitly provided. It does not use a built-in demo password, reset an existing password, or change an existing user's role. Password values must be at least 12 characters. Add any variables needed for a one-time local setup to `.env.local`; never commit real values.
+### Administrator Provisioning
 
-Optional administrator provisioning:
+Configure the following variables in `.env.local` when creating an initial administrator:
 
 ```env
 LEARNHUB_INITIAL_ADMIN_EMAIL=admin@example.test
+
 LEARNHUB_INITIAL_ADMIN_PASSWORD=replace_with_a_unique_password_of_12_or_more_characters
 ```
 
-If an administrator already exists, the seed script preserves it and does not change its credentials. If the requested email belongs to an existing non-admin account, provisioning stops without changing that account.
+The password must contain at least 12 characters.
 
-Optional seed instructor provisioning:
+The seed script:
+- Creates an initial administrator when one does not exist.
+- Preserves existing administrator credentials.
+- Does not reset an existing password.
+- Does not change an existing user's role.
+- Stops if the requested email belongs to a non-admin account.
+
+### Instructor Provisioning
+
+To create a seed instructor:
 
 ```env
 LEARNHUB_SEED_INSTRUCTOR_EMAIL=instructor@example.test
+
 LEARNHUB_SEED_INSTRUCTOR_PASSWORD=replace_with_a_unique_password_of_12_or_more_characters
 ```
 
-To select an existing instructor, set `LEARNHUB_SEED_INSTRUCTOR_EMAIL` and leave the password unset. To create a new instructor, set both variables. If no instructor is selected or created, sample course and lesson seeding is skipped; administrator provisioning can still run. If the configured email belongs to a non-instructor, the script stops instead of changing that account's role.
+An existing instructor can also be selected by providing only the email.
 
-When an instructor is available, the script creates or updates its sample courses and seeded lessons. Existing seeded lesson IDs are preserved during updates; unrelated lessons are not deleted. Review the seed script before rerunning it against a database containing courses owned by the configured instructor.
+When an instructor is available, the seed script creates or updates sample courses and seeded lessons.
 
-If a course deletion leaves a queued MongoDB cleanup job, the retry worker can be run manually after checking the pending jobs and confirming both databases are available:
+Existing seeded lesson IDs are preserved during updates. Unrelated lessons are not deleted.
 
-```bash
-npx tsx scripts/retry-course-content-cleanup.ts
-```
+If no instructor is selected or created, sample course and lesson seeding is skipped.
 
-## Development and production
+Review the seed script before rerunning it against an existing database.
 
-```bash
-npm run dev       # Start the development server
-npm run build     # Create a production build
-npm run start     # Serve the production build
-npm run lint      # Run ESLint
-```
+## 11. API Documentation
 
-Run `npm run build` before `npm run start`. Configure the required environment variables in the environment where the application runs.
+All course IDs represented by `[id]` are PostgreSQL course IDs.
 
-## API overview
+Authenticated requests use the HTTP-only authentication cookie.
 
-All course IDs represented by `[id]` are PostgreSQL course IDs. Authenticated requests use the HTTP-only authentication cookie.
+### Authentication APIs
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/api/auth/register` | Register a student (`user`) or instructor account |
-| `POST` | `/api/auth/login` | Authenticate and set the session cookie |
-| `POST` | `/api/auth/logout` | Clear the session cookie |
-| `GET` | `/api/auth/me` | Return the authenticated user's information |
-| `GET` | `/api/courses` | List courses; supports the `search` query parameter |
-| `POST` | `/api/courses` | Create a course as an administrator or instructor |
-| `GET` | `/api/courses/[id]` | Get course details |
-| `PATCH` | `/api/courses/[id]` | Update a course |
-| `DELETE` | `/api/courses/[id]` | Delete a course |
-| `GET` | `/api/courses/[id]/lessons` | Read lessons when authorized |
-| `PUT` | `/api/courses/[id]/lessons` | Create or update course lessons |
-| `GET` | `/api/courses/[id]/enroll` | Check the current user's enrollment |
-| `POST` | `/api/courses/[id]/enroll` | Enroll the current student |
-| `DELETE` | `/api/courses/[id]/enroll` | Unenroll the current student |
-| `GET` | `/api/courses/[id]/progress` | Read course progress |
-| `POST` | `/api/courses/[id]/progress` | Mark a lesson complete |
-| `GET` | `/api/dashboard` | Return data for the current user's role-specific dashboard |
-| `GET` | `/api/db-test` | Check PostgreSQL connectivity |
-| `GET` | `/api/mongo-test` | Check MongoDB connectivity |
+| POST | `/api/auth/register` | Register a student or instructor |
+| POST | `/api/auth/login` | Authenticate and create a session |
+| POST | `/api/auth/logout` | Clear the authentication cookie |
+| GET | `/api/auth/me` | Retrieve authenticated user information |
 
-The database diagnostic endpoints return connection status; protect or disable access to them as appropriate when deploying the application publicly.
+### Course APIs
 
-## Authentication and roles
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/courses` | List available courses |
+| POST | `/api/courses` | Create a course |
+| GET | `/api/courses/[id]` | Retrieve course details |
+| PATCH | `/api/courses/[id]` | Update a course |
+| DELETE | `/api/courses/[id]` | Delete a course |
 
-- Passwords are hashed with `bcryptjs`; the plain-text password is not stored.
-- A signed JWT is stored in an HTTP-only cookie, which client-side JavaScript cannot read.
-- Public registration supports the `user` and `instructor` roles. The application labels the `user` role as **Student**.
-- Instructors can create and manage their own courses and lessons.
-- Administrators can manage courses across the platform.
-- Students can enroll in courses, access lessons for courses they are enrolled in, and track lesson completion.
-- Administrator provisioning is an explicit seed operation; public registration does not offer the administrator role.
+The course listing endpoint supports the `search` query parameter.
 
-## Testing and validation
+### Lesson APIs
 
-Run the available validation commands:
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/courses/[id]/lessons` | Retrieve course lessons |
+| PUT | `/api/courses/[id]/lessons` | Create or update course lessons |
+
+### Enrollment APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/courses/[id]/enroll` | Check current enrollment |
+| POST | `/api/courses/[id]/enroll` | Enroll in a course |
+| DELETE | `/api/courses/[id]/enroll` | Unenroll from a course |
+
+### Progress APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/courses/[id]/progress` | Retrieve course progress |
+| POST | `/api/courses/[id]/progress` | Mark a lesson as completed |
+
+### Dashboard API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/dashboard` | Retrieve role-specific dashboard data |
+
+### Database Diagnostic APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/db-test` | Check PostgreSQL connectivity |
+| GET | `/api/mongo-test` | Check MongoDB connectivity |
+
+Database diagnostic endpoints should be protected or disabled as appropriate in public production deployments.
+
+## 12. Authentication and Authorization
+
+LearnHub implements JWT-based authentication and role-based access control.
+
+### Authentication
+
+- Passwords are hashed using bcryptjs.
+- Plain-text passwords are not stored.
+- JWT tokens are stored in HTTP-only cookies.
+- Client-side JavaScript cannot directly access the authentication cookie.
+- API input is validated using Zod schemas.
+
+### User Roles
+
+| Role | Responsibilities |
+|---|---|
+| Administrator | Manage courses across the platform |
+| Instructor | Create and manage owned courses and lessons |
+| Student | Discover courses, enroll, access lessons, and track progress |
+
+Public registration supports student (`user`) and instructor accounts.
+
+Administrator provisioning is performed through the explicit seed process.
+
+## 13. Technical Decisions and Trade-offs
+
+### Why Next.js?
+
+Next.js App Router provides application routing, server-side functionality, and API route handlers within one framework.
+
+This allowed the frontend and backend functionality to be organized in a single application.
+
+### Why PostgreSQL?
+
+PostgreSQL was selected for structured data and relational operations.
+
+Users, courses, enrollments, and lesson progress have clear relationships, making a relational database suitable for these records.
+
+### Why MongoDB?
+
+Lesson content can contain different types of information, such as text content and video URLs.
+
+MongoDB provides a flexible document structure for storing course content and embedded lessons.
+
+### Why Two Databases?
+
+The project uses each database for a distinct responsibility rather than duplicating all data in both databases.
+
+PostgreSQL manages relational records, while MongoDB manages lesson documents.
+
+One trade-off is that operations involving both databases require additional coordination. For example, course deletion and lesson-content cleanup need a retryable cleanup mechanism.
+
+### Why Database Migrations?
+
+SQL migrations provide a controlled way to evolve the database schema without manually recreating tables for every change.
+
+The migration tracking table helps prevent completed migrations from running again.
+
+### Why HTTP-only Cookies?
+
+HTTP-only cookies prevent client-side JavaScript from directly reading the authentication token, reducing exposure to token theft through JavaScript-based attacks.
+
+## 14. Scope and Limitations
+
+The implementation focuses on the core course-platform workflows required for the assessment:
+
+- Authentication and authorization.
+- Course creation and management.
+- Lesson creation and access.
+- Student enrollment.
+- Lesson completion tracking.
+- Role-specific dashboards.
+- PostgreSQL and MongoDB integration.
+
+The following features are outside the current implementation scope:
+
+- Email verification.
+- Password reset workflow.
+- Payment integration.
+- Course ratings and reviews.
+- Automated email notifications.
+- Dedicated automated test suite.
+
+These can be considered future enhancements rather than requirements for the current core workflow.
+
+## 15. Testing and Validation
+
+The following commands can be used to validate the application.
+
+### TypeScript Validation
+
+```bash
+npx tsc --noEmit --incremental false
+```
+
+### Lint
 
 ```bash
 npm run lint
-npx tsc --noEmit --incremental false
+```
+
+### Production Build
+
+```bash
 npm run build
 ```
 
-`package.json` does not currently define a test script.
+The project does not currently define a dedicated automated test script.
 
-## Project notes
+## 16. Deployment
 
-- PostgreSQL handles relational records and enrollment transactions; MongoDB stores flexible lesson documents.
-- Zod schemas validate API input.
-- The seed script is optional and should be reviewed before running against an existing database.
-- Do not use production credentials or real user data for local demonstrations.
+The application is deployed using Netlify.
 
-## AI disclosure
+The production environment uses:
 
-AI tools were used as development assistance for learning, debugging, code suggestions, and documentation. The implementation was reviewed during development.
+- Neon PostgreSQL for relational data.
+- MongoDB Atlas for lesson content.
+- Environment variables configured in the deployment platform.
 
-## Author
+The production environment requires:
 
-**LearnHub - Software Development Intern Take-Home Assessment**
+```env
+DATABASE_URL=your_neon_postgresql_connection_string
 
-[GitHub repository](https://github.com/Aakib-JR/LearnHub)
+MONGODB_URI=your_mongodb_atlas_connection_string
+
+JWT_SECRET=your_production_jwt_secret
+```
+
+Production credentials must be configured securely through the deployment platform and must not be committed to GitHub.
+
+## 17. Future Improvements
+
+Possible future enhancements include:
+
+- Automated unit and integration tests.
+- Email verification.
+- Password reset functionality.
+- Course ratings and reviews.
+- Advanced course filtering.
+- Student and instructor notifications.
+- Improved analytics and reporting.
+
+## 18. AI Disclosure
+
+AI tools were used as development assistance for learning, debugging, code suggestions, and documentation.
+
+The implementation was reviewed during development.
+
+## 19. Author
+
+**Aakib JR ❤**
